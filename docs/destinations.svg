@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 328" width="1100" height="328" role="img" aria-labelledby="title desc">
+<title id="title">Two packages, one destination</title>
+<desc id="desc">In the sample, lark-kit and lark-extras both supply site-packages/lark/theme.py, even though their original file paths differ.</desc>
+<rect width="1100" height="328" rx="20" fill="#102d3e"/>
+<g font-family="Arial, sans-serif">
+<text x="38" y="53" fill="#fff" font-size="30" font-weight="bold">Two packages, one destination</text>
+<text x="1060" y="50" text-anchor="end" font-size="14" font-weight="bold" letter-spacing="2" fill="#94e6d6">WHEEL EXAMPLE</text>
+<path d="M38 77H1062" stroke="#365263"/>
+<g fill="#1a3c50" stroke="#456579">
+<rect x="38" y="104" width="504" height="82" rx="12"/>
+<rect x="38" y="206" width="504" height="82" rx="12"/>
+</g>
+<g stroke="#78d9c8" stroke-width="3" fill="none">
+<path d="M542 145H574Q588 145 588 159V182Q588 196 602 196H636"/>
+<path d="M542 247H574Q588 247 588 233V210Q588 196 602 196"/>
+<path d="M626 188L635 196L626 204"/>
+</g>
+<g fill="#8fead7" font-size="18" font-weight="bold">
+<text x="59" y="135">lark-kit</text><text x="59" y="237">lark-extras</text>
+</g>
+<g font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#fff">
+<text x="59" y="164">lark/theme.py</text>
+<text x="59" y="266">lark_extras-2.0.data/purelib/lark/theme.py</text>
+</g>
+<rect x="648" y="130" width="414" height="132" rx="14" fill="#fff3e8"/>
+<path d="M673 164l10 -17 10 17Z" fill="#ac431d"/>
+<path d="M683 153v5m0 2v2" stroke="white" stroke-width="2"/>
+<text x="704" y="163" font-size="15" letter-spacing="1.6" font-weight="bold" fill="#a63816">FILE CONFLICT</text>
+<text x="672" y="202" font-family="DejaVu Sans Mono, monospace" font-size="20" fill="#102d3e">site-packages/lark/theme.py</text>
+<text x="672" y="237" font-size="17" fill="#684334">Choose one owner for this file.</text>
+</g></svg>
