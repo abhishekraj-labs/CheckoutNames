@@ -1,0 +1,39 @@
+name: Report a filename check
+description: Report a missed conflict or a false alarm using invented paths.
+title: "[Check] "
+body:
+  - type: markdown
+    attributes:
+      value: "Please use fictional names. Leave out private archives, usernames, tokens and full reports."
+  - type: dropdown
+    id: source
+    attributes:
+      label: Which input did you check?
+      options:
+        - Wheel or wheel set
+        - ZIP archive
+        - Git index
+        - Built-in demo
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, Python version and CheckoutNames version
+      placeholder: "Linux, Python 3.12, CheckoutNames 0.2.1"
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Smallest example with invented paths
+      description: Include the command and relevant entries. Use a separate line for each path.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what did the checker report?
+    validations:
+      required: true
