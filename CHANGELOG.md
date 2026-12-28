@@ -1,0 +1,14 @@
+# Changes
+
+## 0.2.1
+
+- Keep Git directory and index settings inherited from another project from redirecting a scan.
+- Reject rooted Windows paths in ZIP archives. Continue reporting colons in ordinary relative filenames as portability findings.
+- Allow a generator of entries as input to the Python comparison function.
+- Add a diagram of a wheel conflict, an issue form, and regression tests.
+
+## 0.2.0
+
+- Compare sets of wheels and ZIP releases, including a check that fails only on new findings.
+- Provide JSON output and a standalone HTML report with filters.
+- Check paths in a local Git index and include a release rehearsal with invented data.

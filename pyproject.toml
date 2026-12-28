@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "checkoutnames"
+version = "0.2.1"
+description = "Compare filename conflicts in Python wheel sets, ZIP releases and Git indexes"
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+dependencies = []
+keywords = ["packaging", "wheels", "portability", "git", "release"]
+
+[project.scripts]
+checkoutnames = "checkoutnames.cli:main"
+
+[tool.setuptools]
+packages = ["checkoutnames"]
+
+[tool.setuptools.package-data]
+checkoutnames = ["report.html"]

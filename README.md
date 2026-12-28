@@ -1,2 +1,116 @@
 # CheckoutNames
-Check Python wheels, ZIP archives and Git filenames for conflicts before release
+
+Check whether files will collide **before you ship**. Compare two Python wheel
+sets or ZIP archives, or review tracked filenames in a Git repository.
+
+[Quick start](#try-the-sample) · [Release rehearsal](#rehearse-a-release-in-under-a-minute) · [CI](#using-the-result-in-ci) · [How checks work](MODEL.md) · [Contribute](CONTRIBUTING.md)
+
+![Two packages supply different archive paths that both install to site-packages/lark/theme.py](docs/destinations.svg)
+
+The example shows why comparing archive names alone can miss a conflict.
+CheckoutNames maps each file to its expected destination and identifies the
+package that supplied it. It also warns when names like `Play.svg` and
+`play.svg` could merge on a different filesystem.
+
+**Python 3.10+** · No runtime dependencies · Offline reports · MIT license
+
+## Try the sample
+
+Unzip the source and open a terminal in the folder with this README.
+On Windows, substitute `py` for `python` if needed.
+
+```sh
+python -m checkoutnames --demo --html report.html
+```
+
+Open **report.html** locally in a browser. Filter by status or search for
+`theme.py` to see how two packages can become owners of the same file.
+The demo compares invented manifests. It intentionally returns exit code 1.
+
+| Status | Count | Example |
+| --- | ---: | --- |
+| New | 2 | Two icons differ in case and two packages claim one module |
+| Existing | 1 | A Windows device name remains in the help folder |
+| Resolved | 1 | A name containing a question mark is gone |
+
+The demo needs no account, internet connection or local project. The HTML
+file includes its own styles, data and filtering logic. Enable JavaScript
+for filtering. Use a new filename each time to avoid overwriting reports.
+
+## Check a release
+
+Use a single wheel or a folder containing **one wheel per distribution**
+for one intended installation. Keep old and new builds in separate folders.
+Only direct children ending in `.whl` are considered. Do not mix alternative
+Python versions or platform builds. Downloading or resolving dependencies is
+outside the tool's scope.
+
+```sh
+python -m checkoutnames --wheels candidate/
+python -m checkoutnames --wheels candidate/ --before previous/ --html report-wheels.html
+python -m checkoutnames --zip latest.zip --before earlier.zip --json
+python -m checkoutnames --repo . --summary-only
+```
+
+The Git check uses the full index including staged changes. It does not scan
+untracked files or the contents of submodules. The checker ignores inherited Git directory and index
+overrides so a parent process cannot redirect it through those settings. Git is optional for all other commands.
+
+For an installed command, run `python -m pip install .` in an isolated environment
+and replace `python -m checkoutnames` with `checkoutnames`. Installation may
+fetch build tools. Running from source needs only Python.
+
+## Rehearse a release in under a minute
+
+The first command creates a new folder of tiny fictional ZIPs. Run the commands
+individually. The candidate is supposed to fail.
+
+```sh
+python examples/rehearsal.py samples
+python -m checkoutnames --zip samples/candidate.zip --before samples/before.zip --new-only
+python -m checkoutnames --zip samples/revised.zip --before samples/before.zip --new-only
+python -m checkoutnames --zip samples/clean.zip
+```
+
+| Check | Expected exit | Explanation |
+| --- | ---: | --- |
+| Candidate | 1 | Adds a case collision and a filename with a colon |
+| Revised | 0 | Renames both files. A pre-existing device name still needs work |
+| Clean | 0 | Also renames the device file. All enabled checks pass |
+
+## Using the result in CI
+
+By default, exit 1 means at least one active finding. With `--new-only`,
+only new findings fail the job. The report still lists existing and resolved
+findings. Exit 0 means the selected policy passed. Exit 2 indicates a usage,
+input or report error. Keep both sides of a comparison on the same layout.
+A changed root folder in a ZIP can make old findings look new.
+
+After installing this tool from a reviewed source revision, run a step like this
+in a job that already built two sets of wheels.
+
+```yaml
+- name: Reject new destination conflicts
+  run: checkoutnames --wheels candidate --before previous --new-only --summary-only
+```
+
+Use `--json` for structured output. Each finding includes a rule, status,
+affected paths, sources, target system and suggested action. The source owner
+is a normalized distribution name in wheel mode. The `member` field records the
+original archive entry. Directory checks use a representative member.
+
+**Keep filenames private.** Console details, JSON and HTML can expose names.
+Use `--summary-only` without `--html` in public logs if names are sensitive.
+No telemetry, external resources or automatic report uploads are included.
+
+## Scope and related work
+
+The design responds to real [package overwrite reports](https://github.com/pypa/pip/issues/4625)
+and [case collisions during checkout](https://github.com/vercel/turborepo/issues/8745).
+For individual wheel checks, see [check-wheel-contents](https://pypi.org/project/check-wheel-contents/).
+For explicit installation schemes, see [wheelpaths](https://pypi.org/project/wheelpaths/).
+CheckoutNames focuses on before-and-after comparisons with case and Unicode
+checks and an offline report. No affiliation with these projects is implied.
+
+See [the model and its limits](MODEL.md) and [contribution guide](CONTRIBUTING.md).
+Distributed under the [MIT license](LICENSE).
