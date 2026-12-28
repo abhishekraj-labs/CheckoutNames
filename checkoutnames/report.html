@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CheckoutNames · Release review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#192e3c;font:15px/1.5 system-ui,-apple-system,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 30px}nav,.brand,.bar,.tools,summary,.flex{display:flex;align-items:center;gap:12px}
+nav,.bar,.tools{justify-content:space-between}nav{height:72px;border-bottom:1px solid #ffffff28}
+header{color:white;background:#112e3e;padding-bottom:80px}.brand{font-weight:700;letter-spacing:-.5px;font-size:19px}.mark{width:30px;height:30px}
+.kicker,.pill,small{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:730}.kicker{color:#79e5cf;margin-top:31px}
+h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;margin:5px 0 6px;line-height:1.16}p{margin:0}
+.sub{color:#c2d5df;max-width:770px}.pill{padding:5px 9px;border:1px solid #55828a;border-radius:6px;font-size:10px;color:#bcf3e6}
+#metrics{display:flex;margin-top:-50px;gap:14px}.metric{flex:1;padding:19px 22px;background:white;border:1px solid #dce4e8;border-radius:13px;box-shadow:0 3px 7px #1d405307}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:hover{background:#e1eeef}
+.metric strong{font-size:34px;line-height:1.1;letter-spacing:-1px}.metric div{display:flex;gap:12px;align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor}
+.new{color:#b44620;--pale:#fff0e7}.existing,.current{color:#355595;--pale:#ebf1ff}.resolved{color:#08745d;--pale:#daf5ed}
+.metric b{font-size:16px;color:#192e3c}.metric p{font-size:13px;margin-top:9px;color:#526775}
+h2{font-size:22px;letter-spacing:-.6px;margin:0}.bar{margin:32px 0 14px}.bar span,.muted,footer{color:#536978;font-size:13px}
+.tools{flex-wrap:wrap;margin-bottom:15px}.filters{display:flex;background:#e5ebee;padding:4px;border-radius:9px;gap:3px;flex-wrap:wrap}
+.filters button{border-radius:6px;padding:6px 14px;font-weight:600;font-size:13px;color:#435c69}
+button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0001;color:#133544}
+input{background:white;border:1px solid #cbd7dd;width:235px;max-width:100%;padding:9px 13px;border-radius:8px;font-size:14px}
+details{background:white;border:1px solid #d5e0e5;border-radius:11px;margin-bottom:10px;overflow:hidden}
+details[open]{border-color:#8db8ba}summary{cursor:pointer;padding:18px 20px;list-style:none;gap:16px}summary::-webkit-details-marker{display:none}
+summary:hover{background:#f9fbfc}summary:after{content:'+';color:#3d6071;font-size:20px;margin-left:auto}
+details[open] summary:after{content:'−'}.status{background:var(--pale);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:650;min-width:74px;text-align:center}
+.name{flex:1;min-width:0;overflow-wrap:anywhere}.name b{display:block;line-height:1.4;margin-bottom:3px;font-size:16px;letter-spacing:-.2px}
+code{font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;color:#365568}
+.inner{padding:17px 22px 20px;border-top:1px solid #e4ebee}.sources{display:grid;gap:6px;margin:9px 0 15px}
+.source{display:grid;grid-template-columns:1fr 3fr;gap:10px;padding:9px 12px;background:#f3f6f8;border-radius:6px}
+.source b{font-size:13px;overflow-wrap:anywhere}.next{border-left:3px solid #208475;padding:3px 12px;font-size:14px}
+small{color:#536978;font-size:10px}.aside{font-size:12px;color:#56707f;text-align:right}
+footer{border-top:1px solid #d6e0e5;margin:28px 0;padding:17px 0 10px}footer p+p{margin-top:7px}
+#empty{padding:23px;background:white;border-radius:8px}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #218d86;outline-offset:1px}
+@media(max-width:680px){.wrap{padding:0 16px}#metrics{gap:6px}.metric{padding:13px 8px}.metric p,.aside{display:none}.metric b{font-size:12px}.metric strong{font-size:26px}.metric div{flex-direction:column;gap:2px}.metric .dot{display:none}.filters{width:100%;justify-content:space-between;gap:0}.filters button{padding:7px 6px;font-size:12px}input{width:100%}summary{gap:8px;padding:13px 10px;align-items:flex-start}.status{font-size:10px;min-width:0}.inner{padding:12px}.name b{font-size:14px}.source{display:block}.source b{display:block}code{font-size:12px}nav{height:60px}.brand{font-size:16px}.pill{font-size:9px}}
+@media print{header{background:white;color:#192e3c}.sub,.kicker,.pill{color:#192e3c}.tools{display:none}details{break-inside:avoid}}
+body:has(#static) .tools,body:has(#static) #metrics{display:none}body:has(#static) header{padding-bottom:32px}
+</style>
+<header><div class="wrap">
+<nav><div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#7ce8ce"/><path d="M7 9h10l3 4h5M7 23h10l3-4h5M7 16h5" stroke="#112e3e" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>CheckoutNames</div><span class="pill" id="badge">Offline report</span></nav>
+<div class="kicker" id="kind"></div><h1 id="headline">Release review</h1><p class="sub" id="desc"></p>
+</div></header>
+<main class="wrap"><div id="metrics"></div>
+<div class="bar"><h2>Findings</h2><span id="total" aria-live="polite"></span></div>
+<div class="tools"><div class="filters" id="filters" role="group" aria-label="Filter by status"></div><input type="search" id="query" placeholder="Search files or packages" aria-label="Search files or packages"></div>
+<div id="list">__STATIC__</div><p id="empty" hidden></p><button hidden id="more">Show more findings</button>
+<footer><p id="scope"></p><p>Results depend on the target filesystem. This report includes filenames. Review them before sharing.</p></footer>
+<noscript>Enable JavaScript locally for filters and full details. This preview shows up to 60 findings.</noscript></main>
+<script type="application/json" id="data">__REPORT_JSON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),data=JSON.parse($("data").textContent);
+const make=(tag,cl,txt)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(txt!==undefined)n.textContent=txt;return n};
+const clean=s=>s.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/gu,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+const states={new:["New","Introduced in this release"],existing:["Existing","Present in both releases"],resolved:["Resolved","Absent from this release"],current:["Active","In this snapshot"]};
+const modes={demo:"Python wheels",wheels:"Python wheels",git:"Git index",zip:"ZIP archive"};
+const compared=data.compared, wheels=["demo","wheels"].includes(data.mode), demo=data.mode==="demo";
+const n=compared?data.counts.new:data.counts.current;
+$("badge").textContent=demo?"Sample report":"Offline report";
+$("kind").textContent=modes[data.mode]+(compared?" / Release comparison":" / Single snapshot");
+$("headline").textContent=n===0?(compared?"No new conflicts detected":"No conflicts detected"):n+(compared?" new":" active")+" filename "+(n===1?"issue":"issues");
+$("desc").textContent=(demo?"Fictional example. ":"")+data.paths+" entries checked"+(wheels?" across "+data.owners.length+" package"+(data.owners.length===1?"":"s"):"")+". "+(demo?"Two packages claim the same file. Two icons differ only by letter case.":"Expand a finding for the source paths and suggested fix.");
+$("scope").textContent=wheels?"Modelled destinations assume one shared Python library folder. The check excludes generated launchers and dependency resolution.":"Only entry names are compared. The check does not read the contents of individual project files.";
+const active=compared?["new","existing","resolved"]:["current"];
+for(const state of active){
+ const card=make("section","metric "+state),line=make("div");
+ line.append(make("span","dot"),make("strong","",data.counts[state]),make("b","",states[state][0]));
+ card.append(line,make("p","",states[state][1]));$("metrics").append(card);
+}
+let filter="all",limit=60;
+for(const state of ["all",...active]){
+ const btn=make("button","",state==="all"?"All":states[state][0]);btn.dataset.state=state;
+ btn.onclick=()=>{filter=state;limit=60;render()};$("filters").append(btn);
+}
+function card(r,open){
+ const d=make("details"),top=make("summary"),name=make("div","name");
+ d.open=open;name.append(make("b","",r.title),make("code","",r.paths.map(clean).join("  ↔  ")));
+ top.append(make("span","status "+r.status,states[r.status][0]),name,make("span","aside",r.system));
+ const inner=make("div","inner"),sources=make("div","sources");
+ inner.append(make("small","",(r.status==="resolved"?"Previous":"Current")+" sources · "+r.system));
+ for(const s of r.sources){const row=make("div","source");row.append(make("b","",clean(s.owner)),make("code","",clean(s.member)));sources.append(row)}
+ inner.append(sources,make("p","next",r.status==="resolved"?"This finding no longer appears in the current set. Confirm the change was intentional.":r.hint));
+ d.append(top,inner);return d
+}
+function render(){
+ const q=$("query").value.toLowerCase().trim();
+ for(const b of $("filters").children)b.setAttribute("aria-pressed",String(b.dataset.state===filter));
+ const rows=data.findings.filter(r=>(filter==="all"||r.status===filter)&&(!q||[r.title,r.system,r.rule,...r.paths,...r.sources.flatMap(s=>[s.owner,s.member])].some(x=>x.toLowerCase().includes(q))));
+ $("list").replaceChildren(...rows.slice(0,limit).map((r,i)=>card(r,i===0)));
+ $("empty").hidden=!!rows.length;$("empty").textContent=data.findings.length?"No results for this filter.":"No issues found by the enabled checks.";
+ $("total").textContent=Math.min(limit,rows.length)+" of "+rows.length+" shown";$("more").hidden=limit>=rows.length;
+}
+$("more").onclick=()=>{limit+=60;render()};$("query").oninput=()=>{limit=60;render()};render();
+</script>
+</html>
