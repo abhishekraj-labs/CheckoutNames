@@ -1,0 +1,46 @@
+name: Git review integration
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Review the current Git tree
+        uses: ./
+        with:
+          base: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
+      - name: Create a local history with a case conflict
+        shell: bash
+        run: |
+          git config user.name "CheckoutNames test"
+          git config user.email "test@example.invalid"
+          mkdir -p fixture/Link fixture/link
+          touch fixture/Link/icon.svg fixture/AUX.txt
+          git add -- fixture/Link/icon.svg fixture/AUX.txt
+          git commit -qm "Synthetic baseline"
+          touch fixture/link/help.svg
+          git add -- fixture/link/help.svg
+          git commit -qm "Synthetic candidate"
+      - name: Compare the synthetic trees in advisory mode
+        id: trial
+        uses: ./
+        with:
+          base: HEAD^
+          fail-on: none
+          summary-only: 'false'
+      - name: Check all four outputs
+        env:
+          NEW: ${{ steps.trial.outputs.new }}
+          OLD: ${{ steps.trial.outputs.existing }}
+          GONE: ${{ steps.trial.outputs.resolved }}
+          CURRENT: ${{ steps.trial.outputs.current }}
+        run: test "$NEW,$OLD,$GONE,$CURRENT" = "1,1,0,0"
