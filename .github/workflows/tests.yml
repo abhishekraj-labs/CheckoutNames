@@ -1,5 +1,17 @@
 name: Test source and installed wheel
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: Hosted macOS image for both Python versions
+        required: true
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-26, macos-15-intel, macos-26-intel]
 permissions:
   contents: read
 jobs:
@@ -7,8 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Keep macOS coverage on Intel while hosted arm64 runners are capacity-limited.
-        os: [ubuntu-latest, windows-latest, macos-26-intel]
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - ${{ inputs.macos_runner || 'macos-15' }}
         python: ['3.10', '3.14']
     runs-on: ${{ matrix.os }}
     steps:

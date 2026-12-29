@@ -31,7 +31,6 @@ list of invented paths usually suffices.
 - Keep JSON results deterministic. Document rule changes in MODEL.md.
 - Run the release rehearsal and review the offline report before tagging.
 
-Useful next contributions include testing with a split purelib/platlib layout,
-adding path-prefix remapping for versioned ZIP roots, and browser accessibility
-tests for larger reports. Open a discussion with an example before changing
-the default model.
+Useful next contributions include testing with a split purelib/platlib layout
+and checking browser accessibility for larger reports. Open a discussion
+with an example before changing the default model.

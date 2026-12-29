@@ -4,13 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "checkoutnames"
-version = "0.2.1"
+version = "0.3.0"
 description = "Compare filename conflicts in Python wheel sets, ZIP releases and Git indexes"
 requires-python = ">=3.10"
 readme = "README.md"
 license = "MIT"
 dependencies = []
 keywords = ["packaging", "wheels", "portability", "git", "release"]
+
+[project.urls]
+Homepage = "https://github.com/abhishekraj-labs/CheckoutNames"
+Documentation = "https://github.com/abhishekraj-labs/CheckoutNames#readme"
+Issues = "https://github.com/abhishekraj-labs/CheckoutNames/issues"
+Changelog = "https://github.com/abhishekraj-labs/CheckoutNames/blob/main/CHANGELOG.md"
 
 [project.scripts]
 checkoutnames = "checkoutnames.cli:main"

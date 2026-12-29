@@ -1,0 +1,4 @@
+include *.md action.yml .pre-commit-hooks.yaml
+include replay_cases.py review_tree.py benchmark.py test_*.py
+recursive-include docs *.html *.svg
+recursive-include examples *.py

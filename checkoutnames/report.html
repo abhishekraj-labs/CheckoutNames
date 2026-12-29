@@ -61,6 +61,7 @@ const compared=data.compared, wheels=["demo","wheels"].includes(data.mode), demo
 const n=compared?data.counts.new:data.counts.current;
 $("badge").textContent=demo?"Sample report":"Offline report";
 $("kind").textContent=modes[data.mode]+(compared?" / Release comparison":" / Single snapshot");
+if(data.strip_zip_root) $("kind").textContent+=" / ZIP roots omitted";
 $("headline").textContent=n===0?(compared?"No new conflicts detected":"No conflicts detected"):n+(compared?" new":" active")+" filename "+(n===1?"issue":"issues");
 $("desc").textContent=(demo?"Fictional example. ":"")+data.paths+" entries checked"+(wheels?" across "+data.owners.length+" package"+(data.owners.length===1?"":"s"):"")+". "+(demo?"Two packages claim the same file. Two icons differ only by letter case.":"Expand a finding for the source paths and suggested fix.");
 $("scope").textContent=wheels?"Modelled destinations assume one shared Python library folder. The check excludes generated launchers and dependency resolution.":"Only entry names are compared. The check does not read the contents of individual project files.";

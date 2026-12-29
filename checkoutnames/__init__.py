@@ -2,4 +2,4 @@
 from .scan import Entry, compare, inspect, tracked, DEMO
 
 __all__ = ["Entry", "compare", "inspect", "tracked", "DEMO"]
-__version__ = "0.2.1"
+__version__ = "0.3.0"

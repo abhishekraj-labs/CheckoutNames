@@ -116,6 +116,77 @@ class ReleaseChecks(unittest.TestCase):
         self.assertEqual(self.run_cli("--wheels", b, "--before", a)[0], 1)
         self.assertEqual(self.run_cli("--wheels", b, "--before", a, "--new-only")[0], 0)
 
+    def test_versioned_zip_comparison_is_opt_in(self):
+        old = self.pack("old.zip", "app-1.0/", "app-1.0/docs/AUX.txt")
+        new = self.pack("new.zip", "app-1.1/docs/AUX.txt")
+        args = ("--zip", new, "--before", old, "--new-only", "--json")
+        code, text, _ = self.run_cli(*args)
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(text)["counts"], dict(new=1, current=0, existing=0, resolved=1))
+        code, text, _ = self.run_cli(*args, "--strip-zip-root")
+        self.assertEqual(code, 0)
+        report = json.loads(text)
+        self.assertTrue(report["strip_zip_root"])
+        self.assertEqual(report["counts"], dict(new=0, current=0, existing=1, resolved=0))
+        row, = report["findings"]
+        self.assertEqual(row["path"], "docs/AUX.txt")
+        self.assertEqual(row["sources"][0]["member"], "app-1.1/docs/AUX.txt")
+        self.assertEqual(self.run_cli("--zip", new, "--before", old, "--strip-zip-root")[0], 1)
+
+    def test_zip_root_keeps_real_changes_and_source_names(self):
+        old = self.pack("old.zip", "v1/old?.md", "v1/src/Link.ts")
+        new = self.pack("new.zip", "v2/", "v2/src/Link.ts", "v2/src/link.ts")
+        output = self.root / "review.html"
+        code, text, _ = self.run_cli("--zip", new, "--before", old, "--strip-zip-root",
+                                     "--new-only", "--json", "--html", output)
+        self.assertEqual(code, 1)
+        report = json.loads(text)
+        self.assertEqual(report["counts"], dict(new=1, current=0, existing=0, resolved=1))
+        self.assertEqual(report["paths"], 2)
+        collision, fixed = report["findings"]
+        self.assertEqual(collision["paths"], ["src/Link.ts", "src/link.ts"])
+        self.assertEqual(fixed["sources"][0]["member"], "v1/old?.md")
+        self.assertIn("ZIP roots omitted", output.read_text(encoding="utf-8"))
+
+    def test_zip_root_never_discards_a_second_folder(self):
+        a = self.pack("old.zip", "v1/one/AUX", "v1/one/Empty/")
+        b = self.pack("new.zip", "v2/two/AUX", "v2/two/empty/", "v2/two/Empty/")
+        code, text, _ = self.run_cli("--zip", b, "--before", a, "--strip-zip-root", "--json")
+        self.assertEqual(code, 1)
+        rows = json.loads(text)["findings"]
+        self.assertEqual({(r["path"], r["status"]) for r in rows},
+                         {("one/AUX", "resolved"), ("two/AUX", "new"), ("two/Empty", "new")})
+
+    def test_zip_root_rejects_unclear_layout_on_either_side(self):
+        good = self.pack("good.zip", "version/readme")
+        for names in [(), ("a/",), ("file",), ("a", "a/file"), ("a/file", "b/other"),
+                      ("a/x", "A/y"), ("a/x", "b/"), ("AUX/x",), ("bad?/x",),
+                      ("bad./x",), ("v1/../x",), ("v1/" + "d/" * 255 + "x",)]:
+            bad = self.pack("bad.zip", *names)
+            for before, after in [(bad, good), (good, bad)]:
+                with self.subTest(names=names, before=before):
+                    code, _, err = self.run_cli("--zip", after, "--before", before,
+                                                "--strip-zip-root", "--new-only")
+                    self.assertEqual(code, 2)
+                    self.assertIn("Invalid input", err)
+
+    def test_strip_zip_root_requires_zip_pair(self):
+        for args in [("--demo",), ("--repo", "."), ("--zip", "one.zip"),
+                     ("--wheels", "a", "--before", "b")]:
+            with self.subTest(args=args), self.assertRaises(SystemExit) as exc:
+                self.run_cli(*args, "--strip-zip-root")
+            self.assertEqual(exc.exception.code, 2)
+
+    def test_zip_root_summary_omits_names(self):
+        old = self.pack("old.zip", "private-one/docs/NUL")
+        new = self.pack("new.zip", "private-two/docs/NUL")
+        code, text, _ = self.run_cli("--zip", new, "--before", old, "--strip-zip-root",
+                                     "--new-only", "--summary-only")
+        self.assertEqual(code, 0)
+        self.assertIn("1 existing", text)
+        self.assertNotIn("private", text)
+        self.assertNotIn("NUL", text)
+
     def test_resolved_only(self):
         old = self.pack("old.zip", "lpt1.md")
         new = self.pack("new.zip", "printer.md")
