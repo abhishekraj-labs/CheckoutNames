@@ -7,7 +7,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Keep macOS coverage on Intel while hosted arm64 runners are capacity-limited.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
         python: ['3.10', '3.14']
     runs-on: ${{ matrix.os }}
     steps:
