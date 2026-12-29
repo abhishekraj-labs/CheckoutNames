@@ -1,5 +1,12 @@
 # Changes
 
+## Git review · December 2026
+
+- Add a standalone GitHub Action and source script for comparing two complete Git snapshots or checking staged changes against a commit.
+- Separate new, existing and resolved findings. Show counts by default on GitHub with optional filename annotations.
+- Add an offline demo, ten regression tests and a hosted integration check.
+- The Python wheel remains at 0.2.1. See [Git review](GIT_REVIEW.md) for installation options.
+
 ## 0.2.1
 
 - Keep Git directory and index settings inherited from another project from redirecting a scan.

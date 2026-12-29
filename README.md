@@ -1,7 +1,29 @@
 # CheckoutNames
 
-Check whether files will collide **before you ship**. Compare two Python wheel
-sets or ZIP archives, or review tracked filenames in a Git repository.
+**Catch filename conflicts before a pull request merges or a package ships.**
+Compare Git commits, staged changes, ZIP archives or sets of Python wheels.
+
+[![Git review integration](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/git-review.yml/badge.svg)](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/git-review.yml)
+[![Source and wheel checks](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/tests.yml/badge.svg)](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/tests.yml)
+
+## Check a pull request
+
+A new file in `src/link/` can collide with an unchanged folder called `src/Link/`.
+CheckoutNames compares complete trees so it can catch the conflict while letting older, unrelated findings pass.
+
+**[Add the GitHub Action](GIT_REVIEW.md#add-the-action)** · [Try the offline demo](GIT_REVIEW.md#try-it-locally) · [Report a false alarm or missed conflict](GIT_REVIEW.md#report-a-mismatch)
+
+From a source checkout, run this example with Python 3.10 or newer. No installation needed.
+
+```sh
+python -I -B review_tree.py --demo --fail-on none
+```
+
+```text
+4 entries, 2 active, 1 new, 1 existing, 1 resolved
+```
+
+## Check a package
 
 [Quick start](#try-the-sample) · [Release rehearsal](#rehearse-a-release-in-under-a-minute) · [CI](#using-the-result-in-ci) · [How checks work](MODEL.md) · [Contribute](CONTRIBUTING.md)
 
@@ -52,7 +74,7 @@ python -m checkoutnames --zip latest.zip --before earlier.zip --json
 python -m checkoutnames --repo . --summary-only
 ```
 
-The Git check uses the full index including staged changes. It does not scan
+The original `--repo` command uses the full index including staged changes. It does not scan
 untracked files or the contents of submodules. The checker ignores inherited Git directory and index
 overrides so a parent process cannot redirect it through those settings. Git is optional for all other commands.
 
