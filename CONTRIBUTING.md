@@ -1,7 +1,16 @@
 # Contributing
 
 Run `python -B -m unittest -v` from the project root with Python 3.10+ and Git.
-Tests use fictional names and temporary directories. No accounts are needed.
+Tests use invented names, temporary directories and a few [public filename examples](CASES.md).
+The test suite works offline. No accounts are needed.
+
+## Contribute a regression example
+
+If a public pull request fixed a checkout failure, check whether the filename
+review catches it. Start with [the local trial](CASES.md#try-your-own-change).
+For a new test, use the smallest invented paths that reproduce the behavior.
+Show that the warning appears before the fix and disappears afterward.
+Link the public fix if you have permission to share it. Leave out file contents.
 
 ## Report a false positive or missed check
 

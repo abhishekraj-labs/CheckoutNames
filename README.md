@@ -15,6 +15,13 @@ No installation, account or file upload required. Start with **Pull request**, t
 - For authoritative results on Git path bytes, unusual Unicode, ZIPs and wheels, use the Python checks below. Browser and Python Unicode case handling can differ.
 - [Tell us what the checker missed](https://github.com/abhishekraj-labs/CheckoutNames/issues/new?template=filename.yml). Choose **Built-in demo**, mention the browser preview, and include invented paths, the expected result and what you saw.
 
+## Would it have caught a real bug?
+
+Turborepo once contained both `Link/` and `link/` with matching filenames inside.
+CheckoutNames flags the directory pair and both file pairs. After the fix, all three warnings disappear.
+
+[Replay four public fixes](CASES.md) · [Try a change in your own repository](CASES.md#try-your-own-change)
+
 ## Check a pull request
 
 A new file in `src/link/` can collide with an unchanged folder called `src/Link/`.
