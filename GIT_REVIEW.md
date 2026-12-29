@@ -62,6 +62,13 @@ The pinned [action revision](https://github.com/abhishekraj-labs/CheckoutNames/c
 
 The action exports `new`, `existing`, `resolved` and `current` as integer counts in string form, for example `${{ steps.names.outputs.new }}`. Without a base, all active findings count as current and both blocking policies check them. Input errors fail the step even in advisory mode. No report is posted to the pull request.
 
+## Before committing
+
+For an installed CheckoutNames 0.3.0 or later, run
+`checkoutnames --staged --new-only --suggest` inside the repository.
+The [pre-commit hook](README.md#install-the-pre-commit-hook) runs this same
+command automatically. The source script below supports arbitrary Git refs.
+
 ## Check a fix
 
 Run these from a trusted copy of CheckoutNames. Replace `../project` with a local repository that has the relevant commits. For the first command substitute the actual base branch or its commit SHA. Use a recent version of Git.

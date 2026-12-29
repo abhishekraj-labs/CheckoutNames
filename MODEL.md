@@ -53,6 +53,37 @@ Rooted Windows paths and paths starting with a backslash are rejected.
 Other backslashes in generic ZIP names are flagged as invalid characters rather than
 converted into separators. Use forward slashes in wheels.
 
+## Staged changes
+
+`--staged` reads the current repository's active index, including temporary
+indexes that Git can use during partial commits. It compares all staged paths
+with `HEAD`. A first commit has an empty baseline. Unresolved merge conflicts
+give an input error. Untracked files and unstaged changes are excluded.
+`--repo PATH` remains a standalone snapshot with explicit repository selection.
+
+With `--new-only`, the staged command shows new findings in the terminal.
+The summary counts all statuses. JSON and HTML retain the full comparison.
+`--suggest` adds up to 20 filename previews to the terminal or JSON. It
+considers newly added files with reserved names, invalid characters, trailing
+spaces or periods, and case or normalization collisions. It checks alternatives
+against the old and staged paths and other proposals. Suggestions are tentative.
+Directory renames, import updates, filesystem-specific limits and undecodable
+names need human review. Nothing is written to the index or working tree.
+
+## Versioned ZIPs
+
+With `--zip`, `--before` and `--strip-zip-root`, the checker removes one
+outer directory from each list of destinations before comparing them.
+All entries in an archive must share the same exact first component.
+The two archives can use different outer names. The root directory record
+is optional and excluded from the entry count. Nested directories are kept.
+
+Loose files, multiple roots, empty wrappers and roots that have filename
+issues give an input error. The usual validation and limits apply to the
+original entries. No version pattern is inferred. The caller decides whether
+the two wrapper folders are equivalent. The source `member` retains the
+original archive name. JSON reports include `strip_zip_root: true` when enabled.
+
 ## Comparison identity
 
 For single-name checks the tool matches rule and exact destination spelling.

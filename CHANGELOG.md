@@ -1,5 +1,17 @@
 # Changes
 
+## 0.3.0
+
+- Compare the active Git index with HEAD using `--staged`. The optional
+  pre-commit hook reports new problems and offers read-only filename previews.
+- Add `--suggest` to show candidate names in the terminal and JSON output.
+- Add [reproducible checks](BENCHMARKS.md) for 25 pinned Git snapshots and
+  an offline timing sample up to 100,000 paths.
+
+- Add `--strip-zip-root` to compare two ZIPs inside their release folders.
+  Original member names remain available in reports. Default comparisons
+  still use complete paths.
+
 ## Git review · December 2026
 
 - Add a standalone GitHub Action and source script for comparing two complete Git snapshots or checking staged changes against a commit.
