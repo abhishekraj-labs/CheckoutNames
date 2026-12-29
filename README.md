@@ -6,6 +6,15 @@ Compare Git commits, staged changes, ZIP archives or sets of Python wheels.
 [![Git review integration](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/git-review.yml/badge.svg)](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/git-review.yml)
 [![Source and wheel checks](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/tests.yml/badge.svg)](https://github.com/abhishekraj-labs/CheckoutNames/actions/workflows/tests.yml)
 
+## [Try the filename checker in your browser →](https://abhishekraj-labs.github.io/CheckoutNames/)
+
+No installation, account or file upload required. Start with **Pull request**, then choose **Fixed merge** and click **Load example** to see what changed. Or clear the lists and paste one relative path per line. The checker runs in your tab.
+
+- Compare complete lists of up to 2,000 lines each. The export includes filenames, so keep it private if needed.
+- For offline use, download [the standalone HTML file](https://github.com/abhishekraj-labs/CheckoutNames/raw/refs/heads/main/docs/index.html) and open it locally.
+- For authoritative results on Git path bytes, unusual Unicode, ZIPs and wheels, use the Python checks below. Browser and Python Unicode case handling can differ.
+- [Tell us what the checker missed](https://github.com/abhishekraj-labs/CheckoutNames/issues/new?template=filename.yml). Choose **Built-in demo**, mention the browser preview, and include invented paths, the expected result and what you saw.
+
 ## Check a pull request
 
 A new file in `src/link/` can collide with an unchanged folder called `src/Link/`.
