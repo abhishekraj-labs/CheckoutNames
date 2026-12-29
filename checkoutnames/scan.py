@@ -29,6 +29,7 @@ RULES = {
 }
 STATES = ("new", "current", "existing", "resolved")
 MAX_FILES = 200_000
+MAX_COMPONENTS = 256
 
 
 @dataclass(frozen=True, order=True)
@@ -130,8 +131,8 @@ def issues(entries):
     places = defaultdict(dict)
     for entry in sorted(entries):
         parts = entry.path.split("/")
-        if len(parts) > 256:
-            raise ValueError("More than 256 path components")
+        if len(parts) > MAX_COMPONENTS:
+            raise ValueError(f"More than {MAX_COMPONENTS} path components")
         prefix = ""
         folded = []
         for i, part in enumerate(parts):
@@ -176,6 +177,27 @@ def issues(entries):
             if DEVICE.fullmatch(name.split(".", 1)[0].rstrip(" ")):
                 emit("reserved", [path], refs)
     return output
+
+
+def strip_zip_root(entries):
+    """Drop one shared wrapper from validated ZIP entries, keeping source names."""
+    if not entries:
+        raise ValueError("Cannot strip the root of an empty ZIP")
+    root = entries[0].path.partition("/")[0]
+    if issues([Entry("zip", root, root, folder=True)]):
+        raise ValueError("The ZIP root has a filename issue. Check without --strip-zip-root")
+    result = []
+    for entry in entries:
+        prefix, _, rest = entry.path.partition("/")
+        if prefix != root or (not rest and not entry.folder):
+            raise ValueError("Expected each ZIP to contain one folder and no top-level files")
+        if entry.path.count("/") >= MAX_COMPONENTS:
+            raise ValueError(f"More than {MAX_COMPONENTS} path components")
+        if rest:  # Skip the wrapper's optional directory record.
+            result.append(Entry(entry.owner, entry.member, rest, entry.folder))
+    if not result:
+        raise ValueError("The ZIP root has no entries inside it")
+    return result
 
 
 def inspect(paths):
