@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check file paths for case and Unicode collisions, Windows device names and incompatible characters. Compare two file lists in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>CheckoutNames · Check filename compatibility</title>
+<style>
+:root{--ink:#112f39;--hint:#4c656c;--line:#cfdddf;--teal:#006858;--light:#ecf7f3;--paper:#f6f8f8;--shadow:0 4px 12px #143b4610;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+.wrap{max-width:1260px;padding-inline:clamp(16px,4.5vw,64px);margin:auto}
+header{background:var(--ink);color:white}
+header .wrap,nav,.flex,.cluster,.metric,.rowHead,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .wrap,.flex,footer{justify-content:space-between}
+header .wrap{min-height:76px;padding-block:14px}
+header a{color:white;font-weight:570;text-decoration:none;font-size:.91rem}
+nav{gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:1.25rem;letter-spacing:-.6px}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{text-decoration:underline}
+.hero{padding-block:36px 28px}
+h1{font-size:clamp(2rem,4.2vw,3.65rem);line-height:1.08;letter-spacing:-.055em}
+.hero p{margin-top:12px;max-width:720px;font-size:1.05rem}
+p,small,footer{color:var(--hint)}
+.local{display:flex;gap:7px;align-items:center;color:var(--teal);font-size:.88rem;font-weight:640}
+.grid{display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);gap:22px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:18px;background:white;padding:clamp(14px,2vw,25px);box-shadow:var(--shadow);min-width:0}
+h2{font-size:1.25rem;letter-spacing:-.035em}
+h3{font-size:1rem;letter-spacing:-.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{font-size:.88rem;font-weight:620;border-radius:9px;border:1px solid #b9ccce;padding:8px 13px;cursor:pointer;background:white;max-width:100%}
+button:hover,select:hover{background:#eef6f5}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--teal);border-color:var(--teal);color:white}
+.primary:hover{background:#004f44}
+:focus-visible{outline:3px solid #1778d1;outline-offset:3px}
+.presets{display:flex;gap:9px;margin:18px 0 16px;flex-wrap:wrap}
+.presets select{flex:1;min-width:min(100%,140px)}
+label{font-weight:660;font-size:.92rem}
+textarea,code,pre{font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea{background:#f5f9f9;border:1px solid #bacdd1;padding:13px;border-radius:10px;width:100%;display:block;margin:7px 0;resize:vertical;white-space:pre;min-height:90px}
+label.switch{display:flex;align-items:center;gap:8px;margin:16px 0 6px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;margin:0}
+.cmd{margin-top:16px}
+small{font-size:.83rem}
+#baseBox{margin-top:12px}
+#notes{font-size:.86rem}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:9px;margin:19px 0 12px}
+.metric{gap:6px;align-items:baseline;border-radius:11px;background:#edf1f3;padding:12px 14px;font-size:.88rem}
+.metric b{font-size:1.7rem;line-height:1.1;letter-spacing:-.04em}
+.new,.current{background:#fff0df;color:#8d3905}
+.resolved{background:#e0f5ee;color:#00614d}
+.existing{background:#ecedfa;color:#434784}
+#rows{margin-top:10px}
+article{padding:16px 0;border-top:1px solid #e0e9e9}
+article:last-child{padding-bottom:2px}
+.rowHead{gap:9px}
+.tag{font-size:.73rem;font-weight:720;letter-spacing:.04em;padding:3px 9px;border-radius:7px;text-transform:uppercase}
+article code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#163a53;unicode-bidi:isolate}
+.paths{background:#f5f8fa;border-radius:7px;padding:7px 11px;margin:10px 0}
+article p{font-size:.91rem}
+#notice:not(:empty){padding:16px;border-radius:10px;background:var(--light);color:#005043;margin-top:14px}
+#notice.bad:not(:empty){background:#fff0df;color:#8d3905}
+details{margin-top:22px;border-block:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:660}
+details p{margin:12px 0}
+pre{overflow:auto;border-radius:9px;background:var(--ink);padding:15px;color:white}
+footer{padding-block:20px 30px;font-size:.88rem}
+[hidden]{display:none!important}
+@media(max-width:870px){.grid{grid-template-columns:1fr}.hero{padding-block:26px 22px}.local{margin-top:3px}textarea{max-height:165px}.hero p{font-size:1rem}}
+@media(max-width:510px){nav{gap:14px}nav a{font-size:.81rem}.brand{font-size:1.1rem}header .wrap{gap:8px}#stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.metric{padding:10px;font-size:.76rem;display:grid;gap:3px}.metric:only-child{grid-column:1/-1;display:flex;gap:12px}button,select{padding:8px 10px}.grid{gap:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#9de9d6"/><path d="M8 8v16m0-13h8m-8 9h5m2-1 4 4 6-9" stroke="#112f39" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+CheckoutNames</div>
+<nav><a href="https://github.com/abhishekraj-labs/CheckoutNames/blob/main/GIT_REVIEW.md#add-the-action">Add to GitHub Actions ↗</a><a href="https://github.com/abhishekraj-labs/CheckoutNames">Source ↗</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="flex"><h1>Will these filenames collide?</h1>
+<span class="local"><svg width="16" height="18" aria-hidden="true" viewBox="0 0 16 18" stroke="currentColor" fill="none" stroke-width="1.7"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v3"/></svg>Paths stay in your browser</span></div>
+<p>Catch name conflicts before a merge. Edit the example or paste a list of relative paths to see what could break on another computer.</p>
+</section>
+<div class="grid">
+<section class="panel" aria-label="Path lists">
+<div class="flex"><h2>File paths</h2><button id="clear">Clear lists</button></div>
+<div class="presets"><select id="sample" aria-label="Choose an example">
+<option value="merge">Example · Pull request</option><option value="win">Example · Windows</option>
+<option value="accent">Example · Unicode</option><option value="fixed">Example · Fixed merge</option>
+</select><button id="load">Load example</button></div>
+<label for="now">Proposed files</label>
+<textarea id="now" rows="6" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder="src/Link/index.tsx&#10;src/link/help.tsx"></textarea>
+<small>One file per line. Use forward slashes. Spaces count.</small>
+<label class="switch"><input id="compare" type="checkbox" checked>Compare with an earlier list</label>
+<div id="baseBox"><label for="old">Earlier files</label>
+<textarea id="old" rows="4" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder="Paste the previous list here"></textarea></div>
+<div class="flex cmd"><button class="primary" id="check">Check paths</button><small>Also updates as you type</small></div>
+</section>
+<section class="panel" id="result" aria-label="Review results">
+<div class="flex"><h2>Compatibility report</h2><button id="export" disabled>Save JSON ↓</button></div>
+<div id="stats"></div>
+<p id="notes" role="status"></p>
+<div id="notice"></div><div id="rows"></div>
+</section>
+</div>
+<details><summary>How to check a real project and read the results</summary>
+<p>For a small Git project, run this command in the repository root. Paste the output into Proposed files. Turn off comparison to scan a single list.</p>
+<pre>git -c core.quotePath=false ls-files</pre>
+<p>Use the complete list, including unchanged files. A new name might conflict with an existing file. The browser compares each folder name as well as each filename. It folds case, normalizes Unicode, trims trailing periods and spaces for matching, and flags Windows device names and disallowed characters. A finding is a reason to review a name. Filesystems vary.</p>
+<p>New findings occur only in the proposed list. Existing ones are present in both. Resolved findings occur only in the earlier list. Repeated identical lines count once. The preview expects relative file paths, up to 2,000 lines and 256 KiB of UTF-8 per list. The preview accepts up to 64 components and 2,048 UTF-16 units per path. Git may quote some names. Use the <a href="https://github.com/abhishekraj-labs/CheckoutNames/blob/main/GIT_REVIEW.md">Git tool</a> for exact names, larger trees, control characters and unusual Unicode. Use the <a href="https://github.com/abhishekraj-labs/CheckoutNames#check-a-release">Python CLI</a> for ZIPs and wheels.</p>
+<p>The app does not send the lists to a server. Exported JSON includes names. For sensitive projects use the offline version, and keep reports private.</p>
+</details>
+<footer><span>CheckoutNames · Open source · MIT</span><a href="https://github.com/abhishekraj-labs/CheckoutNames/issues/new?template=filename.yml">Report a missed conflict or false alarm ↗</a></footer>
+</main>
+<script>
+"use strict";
+// START ENGINE
+const guidance = {
+  collision: ["Names may merge", "Give files distinct names, or use one spelling for the shared folder."],
+  reserved: ["Windows device name", "Change the base name. Adding a file extension will not fix it."],
+  shape: ["File blocks a folder", "Rename the file or move the folder to a different path."],
+  invalid: ["Unsupported Windows character", "Replace reserved punctuation or control characters in this name."],
+  trailing: ["Trailing dot or space", "Remove trailing spaces and periods, then check for another collision."]
+};
+const fold = part => Array.from(part.replace(/[ .]+$/u, ""), ch =>
+  ch === "ı" ? ch : ch === "ẞ" ? "ss" : ch.toUpperCase().toLowerCase()).join("").normalize("NFC");
+const cmp = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+function paths(text, label) {
+  if (new TextEncoder().encode(text).length > 262144) throw Error(label + " exceeds 256 KiB. Use the CLI for larger lists.");
+  const lines = text.split(/\r?\n/);
+  if (lines.at(-1) === "") lines.pop();
+  if (lines.length > 2000) throw Error(label + " exceeds 2,000 lines. Use the CLI for larger lists.");
+  const unique = new Set();
+  lines.forEach((path, i) => {
+    if (!path) return;
+    const parts = path.split("/");
+    const where = label + " · line " + (i+1);
+    if (path.includes("\0") || /^[a-z]:[\\/]/i.test(path) || path.startsWith("\\") ||
+        parts.some(x => x === "" || x === "." || x === ".."))
+      throw Error(where + " needs a relative file path such as src/main.py.");
+    if (parts.length > 64 || path.length > 2048) throw Error(where + " is too deep or long for this preview. Use the CLI.");
+    unique.add(path);
+  });
+  return unique;
+}
+function findings(files) {
+  const groups = new Map(), issues = new Map();
+  function add(rule, names, count=0) {
+    issues.set(JSON.stringify([rule, names, count]), {rule, paths:names});
+  }
+  for (const path of files) {
+    const parts = path.split("/");
+    let prefix = "", key = "";
+    parts.forEach((part,i) => {
+      prefix += (i ? "/" : "") + part;
+      key += "/" + fold(part);
+      if (!groups.has(key)) groups.set(key, new Map());
+      const group = groups.get(key);
+      const type = i === parts.length-1 ? 1 : 2;
+      group.set(prefix, (group.get(prefix) || 0) | type);
+    });
+  }
+  for (const group of groups.values()) {
+    const names = [...group.keys()].sort(cmp);
+    // The Python checker counts file and folder representatives separately.
+    if (names.length > 1) {
+      const count = names.reduce((n,path) => n + (group.get(path) === 3 ? 2 : 1), 0);
+      add("collision", names, count);
+    }
+    for (const path of names) {
+      const last = path.slice(path.lastIndexOf("/")+1);
+      if (group.get(path) === 3) add("shape", [path]);
+      if (/[<>:"\\|?*\x00-\x1f]/.test(last)) add("invalid", [path]);
+      if (/[ .]$/.test(last)) add("trailing", [path]);
+      if (/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])$/i.test(last.split(".")[0].replace(/ +$/,""))) add("reserved", [path]);
+    }
+  }
+  return issues;
+}
+function analyze(current, previous=null) {
+  const files = paths(current,"Proposed files"), earlier = previous === null ? null : paths(previous,"Earlier files");
+  const now = findings(files), old = earlier ? findings(earlier) : new Map();
+  const counts = earlier ? {new:0, existing:0, resolved:0} : {current:0};
+  const rows = [];
+  function push(status,row) { counts[status]++; rows.push({status,...row}); }
+  for (const [id,row] of now) push(!earlier ? "current" : old.has(id) ? "existing" : "new", row);
+  for (const [id,row] of old) if (!now.has(id)) push("resolved",row);
+  const order = Object.keys(counts);
+  rows.sort((a,b) => order.indexOf(a.status)-order.indexOf(b.status) || cmp(a.paths[0],b.paths[0]) || cmp(a.rule,b.rule));
+  return {proposed:files.size, earlier:earlier?.size ?? null, counts, findings:rows};
+}
+// END ENGINE
+const $ = name => document.getElementById(name);
+const baseline = "src/Link/index.tsx\nmanual/AUX.txt\nnotes?.txt";
+const examples = {
+  merge:["src/Link/index.tsx\nsrc/link/test.tsx\nmanual/AUX.txt\nnotes.txt", baseline],
+  fixed:["src/Link/index.tsx\nsrc/Link/test.tsx\nmanual/help.txt\nnotes.txt", baseline],
+  win:["assets/CON.svg\nlog/port:3.txt\ndist/build.\nreadme\nreadme/intro.md", null],
+  accent:["theme/caf\u00e9.css\ntheme/cafe\u0301.css\nicons/Play.svg\nicons/play.svg", null]
+};
+const elem = (tag,text,css) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent=text;
+  if (css) e.className=css;
+  return e;
+};
+let report=null, timer;
+function render() {
+  clearTimeout(timer);
+  const comparing = $("compare").checked;
+  $("baseBox").hidden=!comparing;
+  $("stats").replaceChildren();
+  $("rows").replaceChildren();
+  $("export").disabled=true;
+  $("notes").textContent="";
+  $("notice").className="";
+  $("notice").textContent="";
+  report=null;
+  try {
+    const data=analyze($("now").value, comparing ? $("old").value : null);
+    if (!data.proposed && !data.earlier) {
+      $("notes").textContent="Paste filenames or load an example to start.";
+      return;
+    }
+    report=data;
+    $("export").disabled=false;
+    for (const [key,n] of Object.entries(data.counts)) {
+      const metric=elem("div",undefined,"metric "+key);
+      metric.append(elem("b",String(n)),elem("span",key==="current"?"Active":key[0].toUpperCase()+key.slice(1)));
+      $("stats").append(metric);
+    }
+    const total=data.findings.length;
+    $("notes").textContent=data.proposed+" proposed file"+(data.proposed===1?"":"s")+
+      (comparing ? " · "+data.earlier+" earlier" : "")+(total>50 ? " · Showing 50 of "+total+" findings. Save JSON for all.":"");
+    if (!data.proposed) $("notice").textContent="The proposed list is empty. Check that removing all files is intentional.";
+    else if (!total || total===data.counts.resolved) $("notice").textContent="No active conflicts found under these rules.";
+    for (const row of data.findings.slice(0,50)) {
+      const card=elem("article"), head=elem("div",undefined,"rowHead");
+      const [title,hint]=guidance[row.rule];
+      head.append(elem("span",row.status,"tag "+row.status),elem("h3",title));
+      const box=elem("div",undefined,"paths");
+      for (const path of row.paths.slice(0,6)) {
+        const escaped = JSON.stringify(path).slice(1,-1).replace(/[\u202a-\u202e\u2066-\u2069\u0300-\u036f]/g,
+          ch => "\\u"+ch.charCodeAt(0).toString(16).padStart(4,"0")).replace(/ +(?=\/|$)/g,s=>"␠".repeat(s.length));
+        box.append(elem("code",escaped));
+      }
+      if (row.paths.length>6) box.append(elem("small","+"+(row.paths.length-6)+" more in JSON"));
+      card.append(head,box,elem("p",row.status==="resolved"?"This earlier finding is absent from the proposed list.":hint));
+      $("rows").append(card);
+    }
+  } catch(err) {
+    $("notice").className="bad";
+    $("notice").textContent=err.message;
+    $("notes").textContent="Review paused";
+  }
+}
+function setData(next,prev) {
+  $("now").value=next;
+  $("old").value=prev ?? "";
+  $("compare").checked=prev!==null;
+  render();
+}
+$("clear").onclick=()=>{setData("",null);$("now").focus();};
+$("load").onclick=()=>setData(...examples[$("sample").value]);
+$("compare").onchange=render;
+$("check").onclick=()=>{
+  render();
+  if (matchMedia("(max-width:870px)").matches) $("result").scrollIntoView({block:"start"});
+};
+for(const id of ["now","old"]) $(id).oninput=()=>{
+  clearTimeout(timer); $("export").disabled=true; timer=setTimeout(render,160);
+};
+$("export").onclick=()=>{
+  if (!report) return;
+  const link=elem("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
+  link.download="checkoutnames-report.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+};
+setData(...examples.merge);
+</script>
+</body>
+</html>
