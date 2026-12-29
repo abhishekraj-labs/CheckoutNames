@@ -1,0 +1,51 @@
+name: CheckoutNames Git review
+description: Find new filename collisions and Windows-incompatible paths across complete Git trees
+branding:
+  icon: git-pull-request
+  color: blue
+inputs:
+  base:
+    description: Fetched base commit. Defaults to the pull request base. Empty scans the whole tree.
+    default: ${{ github.event.pull_request.base.sha || '' }}
+  head:
+    description: Fetched candidate commit. HEAD normally means the proposed merge on pull requests.
+    default: HEAD
+  fail-on:
+    description: 'new (default), all, or none. Without a base, new checks all active findings.'
+    default: new
+  summary-only:
+    description: Set to false to include up to ten filename annotations in the run.
+    default: 'true'
+outputs:
+  new:
+    description: Newly detected findings
+    value: ${{ steps.review.outputs.new }}
+  current:
+    description: Active findings in a scan without a base
+    value: ${{ steps.review.outputs.current }}
+  existing:
+    description: Findings present in both trees
+    value: ${{ steps.review.outputs.existing }}
+  resolved:
+    description: Findings absent from the candidate
+    value: ${{ steps.review.outputs.resolved }}
+runs:
+  using: composite
+  steps:
+    - id: review
+      shell: bash
+      env:
+        TOOL: ${{ github.action_path }}
+        BASE: ${{ inputs.base }}
+        HEAD_REF: ${{ inputs.head }}
+        POLICY: ${{ inputs.fail-on }}
+        HIDE: ${{ inputs.summary-only }}
+      run: |
+        args=(--repo "$GITHUB_WORKSPACE" --head="$HEAD_REF" --fail-on="$POLICY" --actions)
+        if [[ -n "$BASE" ]]; then args+=(--base="$BASE"); fi
+        case "$HIDE" in
+          true) args+=(--summary-only) ;;
+          false) ;;
+          *) echo "summary-only must be true or false" >&2; exit 2 ;;
+        esac
+        python3 -I -B "$TOOL/review_tree.py" "${args[@]}"
